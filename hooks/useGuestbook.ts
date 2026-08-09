@@ -43,7 +43,13 @@ export default function useGuestbook() {
     const { data, error } = await supabase
       .from("guestbook")
       .select("*")
-      .order("created_at", { ascending: false });
+      .order("created_at", {
+        ascending: false,
+      })
+      .order("id", {
+        ascending: false,
+      })
+      .limit(30);
 
     if (error) {
       console.error(error);

@@ -30,11 +30,28 @@ export default function GuestbookList({
 }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!scrollRef.current) return;
+  // messages는 최신 → 오래된 순
+  // 화면에서는 오래된 → 최신 순
+  const visibleMessages = [...messages].reverse();
 
-    scrollRef.current.scrollTop =
-      scrollRef.current.scrollHeight;
+  useEffect(() => {
+    const element = scrollRef.current;
+
+    if (!element) return;
+
+    const scrollToBottom = () => {
+      element.scrollTop = element.scrollHeight;
+    };
+
+    scrollToBottom();
+
+    const frame = requestAnimationFrame(() => {
+      scrollToBottom();
+    });
+
+    return () => {
+      cancelAnimationFrame(frame);
+    };
   }, [messages]);
 
   return (
@@ -42,51 +59,58 @@ export default function GuestbookList({
       ref={scrollRef}
       className="
         h-full
+        min-h-0
+        w-full
+
         overflow-y-auto
+        overscroll-contain
+        touch-pan-y
+
         hide-scrollbar
 
         px-4
         py-2
+        pb-16
       "
     >
-      {messages
-        .slice(0, 30)
-        .reverse()
-        .map((item) => (
-          <div
-            key={item.id}
-            className="
-              flex
-              gap-4
+      {visibleMessages.map((item) => (
+        <div
+          key={item.id}
+          className="
+            flex
+            gap-4
 
-              text-sm
-              leading-7
+            text-sm
+            leading-7
+          "
+        >
+          <span
+            className={`
+              w-24
+              shrink-0
+              truncate
+
+              font-semibold
+
+              ${getNameColor(item.name)}
+            `}
+          >
+            {item.name}
+          </span>
+
+          <span
+            className="
+              min-w-0
+              flex-1
+
+              break-all
+              [overflow-wrap:anywhere]
             "
           >
-            <span
-              className={`
-                w-24
-                shrink-0
-
-                truncate
-
-                font-semibold
-                ${getNameColor(item.name)}
-              `}
-            >
-              {item.name}
-            </span>
-
-            <span
-              className="
-                flex-1
-                break-words
-              "
-            >
-              {item.message}
-            </span>
-          </div>
-        ))}
+            {item.message}
+          </span>
+        </div>
+      ))}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Controller } from "swiper/modules";
@@ -19,20 +19,11 @@ export default function MusicHero() {
     setImageSwiper,
 
     infoSwiper,
-
-    opened,
-    setOpened,
   } = usePlayer();
 
-  const [showControls, setShowControls] =
-    useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
-  const [isMobile, setIsMobile] =
-    useState(false);
-
-  const hideTimer =
-    useRef<NodeJS.Timeout | null>(null);
-
+  // 모바일 여부
   useEffect(() => {
     const update = () => {
       setIsMobile(window.innerWidth < 1024);
@@ -42,155 +33,138 @@ export default function MusicHero() {
 
     window.addEventListener("resize", update);
 
-    return () =>
+    return () => {
       window.removeEventListener("resize", update);
+    };
   }, []);
 
-  const showOverlay = () => {
-    setShowControls(true);
-    setOpened(true);
-
-    if (hideTimer.current) {
-      clearTimeout(hideTimer.current);
+  // 현재 곡과 Swiper 동기화
+  useEffect(() => {
+    if (
+      imageSwiper &&
+      imageSwiper.realIndex !== currentIndex
+    ) {
+      imageSwiper.slideToLoop(currentIndex);
     }
 
-    hideTimer.current = setTimeout(() => {
-      setShowControls(false);
-    }, 3000);
-  };
-
-  useEffect(() => {
-    imageSwiper?.slideToLoop(currentIndex);
-    infoSwiper?.slideToLoop(currentIndex);
-
-    setOpened(false);
+    if (
+      infoSwiper &&
+      infoSwiper.realIndex !== currentIndex
+    ) {
+      infoSwiper.slideToLoop(currentIndex);
+    }
   }, [
     currentIndex,
     imageSwiper,
     infoSwiper,
-    setOpened,
   ]);
 
-  useEffect(() => {
-    return () => {
-      if (hideTimer.current) {
-        clearTimeout(hideTimer.current);
-      }
-    };
-  }, []);
-
   return (
-    <div className="w-full h-full min-h-0 flex flex-col">
-      <Swiper
-        modules={[Controller]}
-        loop
-        allowTouchMove={isMobile}
-        controller={{
-          control: infoSwiper ?? undefined,
-        }}
-        onSwiper={setImageSwiper}
-        onSlideChange={(swiper) => {
-          setCurrentIndex(swiper.realIndex);
-        }}
-        initialSlide={currentIndex}
-        className="w-full h-full"
-      >
-        {MUSIC_LIST.map((music, index) => (
-          <SwiperSlide key={music.url}>
-            <div className="relative w-full h-full min-h-[40dvh] overflow-hidden">
+    <Swiper
+      modules={[Controller]}
+      loop
+      allowTouchMove={isMobile}
+      controller={{
+        control: infoSwiper ?? undefined,
+      }}
+      onSwiper={setImageSwiper}
+      onSlideChange={(swiper) => {
+        const index = swiper.realIndex;
+
+        if (index !== currentIndex) {
+          setCurrentIndex(index);
+        }
+      }}
+      initialSlide={currentIndex}
+      className="h-full w-full"
+    >
+      {MUSIC_LIST.map((music, index) => (
+        <SwiperSlide key={music.videoId}>
+          <div className="relative h-full w-full overflow-hidden">
+            {/* 배경 */}
+            <img
+              src={music.thumbnail}
+              alt=""
+              className="
+                absolute
+                inset-0
+
+                h-full
+                w-full
+
+                scale-110
+                object-cover
+
+                blur-2xl
+                opacity-40
+              "
+            />
+
+            {/* 앨범 이미지 */}
+            <div
+              className="
+                absolute
+                inset-0
+
+                flex
+                items-center
+                justify-center
+              "
+            >
               <img
                 src={music.thumbnail}
-                alt=""
+                alt={music.title}
                 className="
-                  absolute
-                  inset-0
+                  max-h-[85%]
+                  max-w-[85%]
 
-                  w-full
-                  h-full
+                  rounded-2xl
+                  object-contain
 
-                  object-cover
+                  shadow-2xl
 
-                  blur-2xl
-                  scale-110
-                  opacity-40
+                  transition-transform
+                  duration-300
+
+                  hover:scale-[1.03]
                 "
               />
-
-              <div
-                className="
-                  absolute
-                  inset-0
-
-                  flex
-                  items-center
-                  justify-center
-                "
-              >
-                {opened && index === currentIndex ? (
-                  <iframe
-                    key={music.url}
-                    src={music.url}
-                    className="w-full h-full"
-                    allow="autoplay; clipboard-write; web-share"
-                    allowFullScreen
-                  />
-                ) : (
-                  <img
-                    src={music.thumbnail}
-                    alt={music.title}
-                    onClick={showOverlay}
-                    className="
-                      max-w-[85%]
-                      max-h-[85%]
-
-                      object-contain
-
-                      rounded-2xl
-                      shadow-2xl
-
-                      cursor-pointer
-
-                      transition-transform
-                      duration-300
-
-                      hover:scale-[1.03]
-                    "
-                  />
-                )}
-              </div>
-
-              <div
-                className="
-                  absolute
-                  inset-0
-
-                  pointer-events-none
-                "
-              />
-
-              <div
-                className="
-                  absolute
-                  left-6
-                  bottom-4
-                  z-40
-
-                  lg:hidden
-                "
-              >
-                <h2 className="text-xl font-bold text-white">
-                  {music.title}
-                </h2>
-
-                <p className="mt-2 text-sm text-white/70">
-                  누나밍 {index + 1}
-                </p>
-              </div>
-
             </div>
-          </SwiperSlide>
-        ))}
-      </Swiper>
-    </div>
+
+            {/* 어두운 오버레이 */}
+            <div
+              className="
+                pointer-events-none
+
+                absolute
+                inset-0
+
+                bg-black/10
+              "
+            />
+
+            {/* 모바일 제목 */}
+            <div
+              className="
+                absolute
+                bottom-4
+                left-6
+                z-40
+
+                lg:hidden
+              "
+            >
+              <h2 className="text-xl font-bold text-white">
+                {music.title}
+              </h2>
+
+              <p className="mt-2 text-sm text-white/70">
+                니니밍 오리지널곡 {index + 1}
+              </p>
+            </div>
+          </div>
+        </SwiperSlide>
+      ))}
+    </Swiper>
   );
 }

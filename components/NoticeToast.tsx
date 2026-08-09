@@ -1,38 +1,34 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Bell, X } from "lucide-react";
+import { useEffect } from "react";
+
+import { NOTICES } from "@/data/notice";
 
 interface NoticeToastProps {
+  open: boolean;
+  onClose: () => void;
   duration?: number;
+  autoClose?: boolean;
 }
 
 export default function NoticeToast({
+  open,
+  onClose,
   duration = 5000,
+  autoClose = false,
 }: NoticeToastProps) {
-  const [show, setShow] = useState(false);
-
   useEffect(() => {
-    const shown = sessionStorage.getItem("notice-toast");
+    if (!open || !autoClose) return;
 
-    if (shown) return;
+    const timer = setTimeout(() => {
+      onClose();
+    }, duration);
 
-    const t = setTimeout(() => {
-      setShow(true);
-      sessionStorage.setItem("notice-toast", "true");
-    }, 300);
+    return () => clearTimeout(timer);
+  }, [open, autoClose, duration, onClose]);
 
-    return () => clearTimeout(t);
-  }, []);
-
-  useEffect(() => {
-    if (!show) return;
-
-    const t = setTimeout(() => setShow(false), duration);
-    return () => clearTimeout(t);
-  }, [show, duration]);
-
-  if (!show) return null;
+  if (!open) return null;
 
   return (
     <div
@@ -44,13 +40,12 @@ export default function NoticeToast({
         z-[999]
 
         w-[92%]
-        max-w-md
+        max-w-lg
       "
     >
       <div
         className="
           relative
-
           overflow-hidden
 
           rounded-2xl
@@ -62,12 +57,12 @@ export default function NoticeToast({
           shadow-[0_12px_40px_rgba(124,58,237,0.15)]
         "
       >
+        {/* 상단 컬러 라인 */}
         <div
           className="
             absolute
             inset-x-0
             top-0
-
             h-1
 
             bg-gradient-to-r
@@ -77,12 +72,14 @@ export default function NoticeToast({
           "
         />
 
-        <div className="flex items-center gap-4 px-5 py-4">
+        <div className="flex items-start gap-4 px-5 py-4">
+          {/* 아이콘 */}
           <div
             className="
               flex
               h-11
               w-11
+              shrink-0
               items-center
               justify-center
 
@@ -95,6 +92,7 @@ export default function NoticeToast({
             <Bell size={20} />
           </div>
 
+          {/* 내용 */}
           <div className="min-w-0 flex-1">
             <p
               className="
@@ -104,31 +102,74 @@ export default function NoticeToast({
                 text-[var(--primary)]
               "
             >
-              공지사항
+              20260809 업데이트
             </p>
 
-            <p
-              className="
-                mt-1
+            <div className="mt-3 space-y-4">
+              {NOTICES.map((notice, index) => (
+                <div key={index}>
+                  <p
+                    className="
+                      text-sm
+                      font-semibold
+                      leading-5
 
-                break-words
+                      text-[var(--text-main)]
+                    "
+                  >
+                    {notice.title}
+                  </p>
 
-                text-sm
-                leading-6
+                  {notice.items.length > 0 && (
+                    <ul className="mt-1.5 space-y-1">
+                      {notice.items.map((item, itemIndex) => (
+                        <li
+                          key={itemIndex}
+                          className="
+                            flex
+                            items-start
+                            gap-2
 
-                text-[var(--text-main)]
-              "
-            >
-              니니밍 팬사이트 v2
-            </p>
+                            text-sm
+                            leading-5
+
+                            text-[var(--text-sub)]
+                          "
+                        >
+                          <span
+                            className="
+                              mt-[7px]
+                              h-1
+                              w-1
+                              shrink-0
+                              rounded-full
+
+                              bg-[var(--primary)]
+                            "
+                          />
+
+                          <span className="break-words">
+                            {item}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
 
+          {/* 닫기 */}
           <button
-            onClick={() => setShow(false)}
+            type="button"
+            onClick={onClose}
+            aria-label="공지사항 닫기"
             className="
               flex
               h-8
               w-8
+              shrink-0
               items-center
               justify-center
 

@@ -58,7 +58,6 @@ export default function Countdown() {
           gap-2
 
           font-semibold
-
           text-medium
           lg:text-lg
 
@@ -75,29 +74,48 @@ export default function Countdown() {
     <div
       className="
         flex
-        items-center
+        flex-col
+        items-start
         justify-center
-        gap-2
-
-        font-mono
-        font-semibold
-
-        text-medium
-        lg:text-lg
-
-        text-[var(--primary)]
       "
     >
-      <Calendar className="w-5 h-5"/>
-      <span className="flex gap-1">
-        <span>{time.days}</span>
-        <span>:</span>
-        <span>{String(time.hours).padStart(2, "0")}</span>
-        <span>:</span>
-        <span>{String(time.minutes).padStart(2, "0")}</span>
-        <span>:</span>
-        <span>{String(time.seconds).padStart(2, "0")}</span>
+      <span
+        className="
+          text-xs
+          font-medium
+          text-[var(--text-sub)]
+        "
+      >
+        니니밍 생일까지
       </span>
+
+      <div
+        className="
+          flex
+          items-center
+          justify-center
+          gap-2
+
+          font-semibold
+
+          text-medium
+          lg:text-lg
+
+          text-[var(--primary)]
+        "
+      >
+        <Calendar className="w-5 h-5" />
+
+        <span>
+          {time.days}일
+        </span>
+
+        <span>
+          {String(time.hours).padStart(2, "0")}:
+          {String(time.minutes).padStart(2, "0")}:
+          {String(time.seconds).padStart(2, "0")}
+        </span>
+      </div>
     </div>
   );
 }

@@ -1,3 +1,6 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import Header from "./Header";
 
 export default function AppShell({
@@ -5,13 +8,21 @@ export default function AppShell({
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+
+  const isIntro = pathname === "/";
+
+  if (isIntro) {
+    return <>{children}</>;
+  }
+
   return (
-    <div className="h-full">
+    <>
       <Header />
 
-      <div className="h-full lg:mt-18 lg:px-8">
+      <div className="h-full pt-12 lg:pt-16">
         {children}
       </div>
-    </div>
+    </>
   );
 }

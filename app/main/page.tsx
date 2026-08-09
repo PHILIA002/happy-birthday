@@ -1,65 +1,74 @@
-import AppShell from "@/components/layout/AppShell";
+"use client";
+
 import ChatBoard from "@/components/guestbook/ChatBoard";
+import MusicController from "@/components/music/MusicController";
 import MusicHero from "@/components/music/MusicHero";
 import MusicPlaylist from "@/components/music/MusicPlaylist";
-import NoticeToast from "@/components/NoticeToast";
 
 export default function MainPage() {
   return (
-    <AppShell>
-      <NoticeToast />
+    <main
+      className="
+        h-[calc(100dvh-64px)]
 
-      <main
+        flex
+        flex-col
+
+        lg:h-[70vh]
+        lg:pt-4
+        lg:px-8
+        lg:flex-row
+        lg:gap-[2%]
+      "
+    >
+      <section
         className="
-          h-[calc(100dvh-64px)]
+          z-10
 
-          flex
-          flex-col
+          h-[40dvh]
+          shrink-0
 
-          lg:h-[70vh]
-          lg:flex-row
-          lg:gap-[2%]
+          lg:w-[70%]
+          lg:h-auto
+          lg:flex-none
         "
       >
-        <section
+        <MusicHero />
+
+        <div
           className="
-            z-10
+            hidden
+            lg:flex
+            lg:flex-col
+            lg:gap-4
 
-            h-[40dvh]
-            shrink-0
-
-            lg:w-[70%]
-            lg:h-auto
-            lg:flex-none
+            mt-3
           "
         >
-          <MusicHero />
+          <MusicController />
+          <MusicPlaylist />
+        </div>
+      </section>
 
-          <div className="hidden lg:block mt-5">
-            <MusicPlaylist />
-          </div>
-        </section>
+      <aside
+        className="
+          flex-1
+          min-h-0
+          overflow-hidden
+          hide-scrollbar
 
-        <aside
-          className="
-            flex-1
-            min-h-0
-            overflow-y-auto
-            hide-scrollbar
-            
-            lg:w-[28%]
-            lg:h-full
-            lg:flex-none
+          lg:w-[28%]
+          lg:h-full
+          lg:flex-none
 
-            lg:rounded-2xl
-            lg:border
-            lg:border-[var(--border)]
-            lg:overflow-hidden
-          "
-        >
-          <ChatBoard />
-        </aside>
-      </main>
-    </AppShell>
+          lg:rounded-2xl
+          lg:border
+          lg:border-[var(--border)]
+          lg:overflow-hidden
+        "
+      >
+        <ChatBoard />
+      </aside>
+    </main>
   );
 }

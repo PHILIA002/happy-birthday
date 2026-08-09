@@ -21,13 +21,9 @@ export default function ChatBoard() {
           flex
           flex-col
 
-          h-[80vh]
-          min-h-[350px]
-          max-h-[600px]
-
-          lg:h-full
-          lg:min-h-0
-          lg:max-h-none
+          h-full
+          min-h-0
+          w-full
 
           bg-[var(--bg-sub)]
         "
@@ -61,8 +57,8 @@ export default function ChatBoard() {
               items-center
               gap-1.5
 
-              px-3
               h-8
+              px-3
 
               rounded-md
 

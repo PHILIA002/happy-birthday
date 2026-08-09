@@ -16,68 +16,89 @@ export default function UploadBox({
   const handleUpload = async (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
-    const file = e.target.files?.[0];
+    const files = Array.from(e.target.files || []);
 
-    if (!file || loading) return;
+    if (!files.length || loading) return;
 
     try {
-      if (!file.type.startsWith("image/")) {
-        throw new Error("이미지 파일만 업로드 가능합니다.");
-      }
-
-      if (file.size > 10 * 1024 * 1024) {
-        throw new Error("10MB 이하만 업로드 가능합니다.");
-      }
-
       setLoading(true);
 
-      const ext =
-        file.name.split(".").pop()?.toLowerCase() || "jpg";
+      const allowed = [
+        "jpg",
+        "jpeg",
+        "png",
+        "webp",
+        "gif",
+      ];
 
-      const allowed = ["jpg", "jpeg", "png", "webp", "gif"];
+      for (const file of files) {
+        // 이미지 확인
+        if (!file.type.startsWith("image/")) {
+          throw new Error(
+            `${file.name}: 이미지 파일만 업로드 가능합니다.`
+          );
+        }
 
-      if (!allowed.includes(ext)) {
-        throw new Error(
-          "jpg, jpeg, png, webp, gif 파일만 가능합니다."
-        );
-      }
+        // 용량 확인
+        if (file.size > 10 * 1024 * 1024) {
+          throw new Error(
+            `${file.name}: 10MB 이하만 업로드 가능합니다.`
+          );
+        }
 
-      const fileName = `${Date.now()}-${crypto.randomUUID()}.${ext}`;
+        // 확장자 확인
+        const ext =
+          file.name.split(".").pop()?.toLowerCase() || "jpg";
 
-      const { error: uploadError } = await supabase.storage
-        .from("gallery")
-        .upload(fileName, file, {
-          upsert: false,
-        });
+        if (!allowed.includes(ext)) {
+          throw new Error(
+            `${file.name}: jpg, jpeg, png, webp, gif 파일만 가능합니다.`
+          );
+        }
 
-      if (uploadError) {
-        console.error("Storage Error:", uploadError);
-        throw uploadError;
-      }
+        // 파일명 생성
+        const fileName = `${Date.now()}-${crypto.randomUUID()}.${ext}`;
 
-      const {
-        data: { publicUrl },
-      } = supabase.storage
-        .from("gallery")
-        .getPublicUrl(fileName);
+        // Storage 업로드
+        const { error: uploadError } =
+          await supabase.storage
+            .from("gallery")
+            .upload(fileName, file, {
+              upsert: false,
+            });
 
-      const { error: dbError } = await supabase
-        .from("gallery")
-        .insert({
-          image_url: publicUrl,
-        });
+        if (uploadError) {
+          console.error("Storage Error:", uploadError);
+          throw uploadError;
+        }
 
-      if (dbError) {
-        console.error("DB Error:", dbError);
-
-        await supabase.storage
+        // Public URL
+        const {
+          data: { publicUrl },
+        } = supabase.storage
           .from("gallery")
-          .remove([fileName]);
+          .getPublicUrl(fileName);
 
-        throw dbError;
+        // DB 저장
+        const { error: dbError } = await supabase
+          .from("gallery")
+          .insert({
+            image_url: publicUrl,
+          });
+
+        if (dbError) {
+          console.error("DB Error:", dbError);
+
+          // DB 저장 실패 시 Storage 파일 삭제
+          await supabase.storage
+            .from("gallery")
+            .remove([fileName]);
+
+          throw dbError;
+        }
       }
 
-      alert("업로드 완료");
+      alert(`${files.length}개 업로드 완료`);
 
       e.target.value = "";
 
@@ -133,13 +154,15 @@ export default function UploadBox({
       </p>
 
       <p className="mt-1 text-xs text-[var(--text-sub)]">
-        PNG · JPG · WEBP · GIF (최대 10MB)
+        여러 파일 선택 가능 · PNG · JPG · WEBP · GIF
+        (파일당 최대 10MB)
       </p>
 
       <input
         hidden
         type="file"
         accept="image/*"
+        multiple
         disabled={loading}
         onChange={handleUpload}
       />
