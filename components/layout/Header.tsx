@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import Countdown from "./Countdown";
 import Links from "./Links";
 import ThemeToggle from "./ThemeToggle";
-import NoticeToast from "../NoticeToast";
+import NoticeToast from "../common/NoticeToast";
 
 export default function Header() {
   const [noticeOpen, setNoticeOpen] = useState(false);

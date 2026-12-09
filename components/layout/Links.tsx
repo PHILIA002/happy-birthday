@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import {
   Home,
   Image as ImageIcon,
-  Mail,
 } from "lucide-react";
 
 function NavItem({
@@ -59,12 +58,6 @@ function NavItem({
 }
 
 export default function Links() {
-  const today = new Date();
-
-  const showLetter =
-    today.getMonth() === 3 &&
-    today.getDate() === 19;
-
   return (
     <nav className="flex items-center gap-1 p-1 rounded-lg bg-[var(--surface-soft)]/70">
       <NavItem
@@ -78,14 +71,6 @@ export default function Links() {
         icon={ImageIcon}
         label="팬아트"
       />
-
-      {showLetter && (
-        <NavItem
-          href="/letter"
-          icon={Mail}
-          label="편지"
-        />
-      )}
     </nav>
   );
 }

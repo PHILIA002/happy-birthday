@@ -54,10 +54,14 @@ export default function GuestbookForm() {
 
             rounded-lg
 
-            bg-[var(--bg-main)]
+            bg-[var(--bg-surface)]
 
             text-[var(--text-main)]
             placeholder:text-[var(--text-sub)]
+
+            border
+            border-[var(--border)]
+            focus:border-[var(--primary-soft)]
 
             outline-none
             text-xs
@@ -80,10 +84,14 @@ export default function GuestbookForm() {
 
             rounded-lg
 
-            bg-[var(--bg-main)]
+            bg-[var(--bg-surface)]
 
             text-[var(--text-main)]
             placeholder:text-[var(--text-sub)]
+
+            border
+            border-[var(--border)]
+            focus:border-[var(--primary-soft)]
 
             outline-none
             text-xs
@@ -106,7 +114,7 @@ export default function GuestbookForm() {
 
             text-xs
 
-            hover:opacity-90
+            hover:bg-[var(--primary-strong)]
             transition
             cursor-pointer
           "

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import ImageModal from "../ImageModal";
+import ImageModal from "../common/ImageModal";
 import { Heart, Pointer } from "lucide-react";
 
 type GalleryItem = {
@@ -99,9 +99,8 @@ async function handleLike(id: string) {
     <>
       <div
         className="
-          columns-2
-          md:columns-3
-          lg:columns-4
+          columns-3
+          md:columns-4
 
           gap-4
           space-y-4

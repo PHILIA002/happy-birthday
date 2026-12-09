@@ -1,7 +1,7 @@
 import "./globals.css";
 
-import { MusicPlayerProvider } from "@/components/music/MusicPlayerProvider";
-import GlobalMusicPlayer from "@/components/music/GlobalMusicPlayer";
+import { PlayerProvider } from "@/components/player/PlayerProvider";
+import { ToastProvider } from "@/components/common/ToastProvider";
 import AppShell from "@/components/layout/AppShell";
 
 import { Single_Day } from "next/font/google";
@@ -19,11 +19,11 @@ export default function RootLayout({
   return (
     <html lang="ko" className={singleDay.variable}>
       <body>
-        <MusicPlayerProvider>
-          <AppShell>{children}</AppShell>
-
-          <GlobalMusicPlayer />
-        </MusicPlayerProvider>
+        <ToastProvider>
+          <PlayerProvider>
+            <AppShell>{children}</AppShell>
+          </PlayerProvider>
+        </ToastProvider>
       </body>
     </html>
   );
